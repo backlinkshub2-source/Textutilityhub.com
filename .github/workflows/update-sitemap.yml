@@ -1,4 +1,4 @@
-name: Auto Update Sitemap
+name: Auto Update Sitemap and Blog
 
 on:
   push:
@@ -12,36 +12,115 @@ permissions:
   contents: write
 
 jobs:
-  build-sitemap:
+  build-site-index:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Generate sitemap.xml
+      - name: Generate sitemap.xml and update blog.html
         run: |
-          cat << 'EOF' > sitemap.xml
-          <?xml version="1.0" encoding="UTF-8"?>
-          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+          python3 - << 'EOF'
+          import glob
+          import os
+          import re
+          from datetime import datetime, timezone
+
+          base_url = "https://texthubs.com"
+          today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+          excluded_files = {"index.html", "blog.html", "404.html"}
+          html_files = sorted(
+              f for f in glob.glob("*.html")
+              if os.path.basename(f) not in excluded_files
+              and not os.path.basename(f).lower().startswith("google")
+          )
+
+          # 1. Update sitemap.xml
+          sitemap_lines = [
+              '<?xml version="1.0" encoding="UTF-8"?>',
+              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+          ]
+
+          if os.path.exists("index.html"):
+              sitemap_lines.extend([
+                  "  <url>",
+                  f"    <loc>{base_url}/</loc>",
+                  f"    <lastmod>{today}</lastmod>",
+                  "    <priority>1.0</priority>",
+                  "  </url>",
+              ])
+
+          for page in (["blog.html"] if os.path.exists("blog.html") else []) + html_files:
+              sitemap_lines.extend([
+                  "  <url>",
+                  f"    <loc>{base_url}/{page}</loc>",
+                  f"    <lastmod>{today}</lastmod>",
+                  "    <priority>0.8</priority>",
+                  "  </url>",
+              ])
+
+          sitemap_lines.append("</urlset>")
+          with open("sitemap.xml", "w", encoding="utf-8") as f:
+              f.write("\n".join(sitemap_lines) + "\n")
+
+          # 2. Update blog.html automatically between markers
+          if os.path.exists("blog.html"):
+              cards = []
+              for page in reversed(html_files):
+                  with open(page, "r", encoding="utf-8", errors="ignore") as pf:
+                      content = pf.read()
+
+                  h1_match = re.search(r"<h1[^>]*>(.*?)</h1>", content, re.S | re.I)
+                  title_match = re.search(r"<title[^>]*>(.*?)</title>", content, re.S | re.I)
+                  desc_match = re.search(
+                      r'<meta\s+name=["\']description["\']\s+content=["\'](.*?)["\']',
+                      content,
+                      re.S | re.I,
+                  )
+
+                  raw_title = (
+                      h1_match.group(1)
+                      if h1_match
+                      else (title_match.group(1) if title_match else page)
+                  )
+                  clean_title = re.sub(r"<[^>]+>", "", raw_title).strip()
+                  clean_title = re.sub(r"\s*\|\s*TextHubs.*$", "", clean_title, flags=re.I).strip()
+
+                  desc = (
+                      desc_match.group(1).strip()
+                      if desc_match
+                      else "Read this guide on TextHubs."
+                  )
+
+                  cards.append(
+                      f'            <article class="article-card">\n'
+                      f'                <h2><a href="{page}">{clean_title}</a></h2>\n'
+                      f'                <p>{desc}</p>\n'
+                      f'                <div class="meta-info">Published on TextHubs</div>\n'
+                      f'            </article>'
+                  )
+
+              generated_block = "\n\n".join(cards)
+              with open("blog.html", "r", encoding="utf-8") as bf:
+                  blog_html = bf.read()
+
+              pattern = re.compile(
+                  r"(<!-- AUTO-BLOG-START -->).*?(<!-- AUTO-BLOG-END -->)",
+                  re.S,
+              )
+              if pattern.search(blog_html):
+                  updated_blog = pattern.sub(
+                      f"\\1\n{generated_block}\n\\2", blog_html, count=1
+                  )
+                  with open("blog.html", "w", encoding="utf-8") as bf:
+                      bf.write(updated_blog)
           EOF
-
-          for file in *.html; do
-            if [ "$file" != "404.html" ]; then
-              lastmod=$(date -u +"%Y-%m-%d")
-              echo "  <url>" >> sitemap.xml
-              echo "    <loc>https://texthubs.com/$file</loc>" >> sitemap.xml
-              echo "    <lastmod>$lastmod</lastmod>" >> sitemap.xml
-              echo "    <priority>0.8</priority>" >> sitemap.xml
-              echo "  </url>" >> sitemap.xml
-            fi
-          done
-
-          echo "</urlset>" >> sitemap.xml
 
       - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add sitemap.xml
-          git commit -m "Auto-update sitemap.xml" || exit 0
+          git add sitemap.xml blog.html
+          git commit -m "Auto-update sitemap.xml and blog.html" || exit 0
           git push
