@@ -2,52 +2,57 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://texthubs.com/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://texthubs.com/blog.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://texthubs.com/change-text-case-online.html</loc>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://texthubs.com/clean-messy-text.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://texthubs.com/count-words-characters-text.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://texthubs.com/extract-format-text-pdf.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://texthubs.com/remove-duplicate-lines-text.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://texthubs.com/remove-extra-blank-lines-text.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://texthubs.com/sort-text-lines-alphabetically.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://texthubs.com/strip-html-tags-clean-text.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://texthubs.com/word-count-seo.html</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>
